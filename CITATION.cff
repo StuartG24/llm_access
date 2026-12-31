@@ -20,7 +20,7 @@ type: software
 authors:
   - family-names: Gow
     given-names: Stuart
-version: 0.8.1
+version: 0.8.2
 date-released: 2026-12-31   # keep in step with the annotated tag for this version
 license: MIT
 repository-code: "https://github.com/StuartG24/llm_access"

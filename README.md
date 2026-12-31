@@ -31,7 +31,9 @@ tested. It needs Python 3.12 or later, and has been tested on 3.12, 3.13 and 3.1
    uv add llm-access
    ```
 
-   With pip, it is `pip install llm-access`, and the command in step 2 is `llm-access setup-aliases`.
+   With pip, it is `pip install llm-access`. The package finds your aliases file by the project's `uv.lock`, so without
+   uv, give the path from the project's folder: `llm-access setup-aliases definitions/model_aliases.toml` in step 2, and
+   `model_aliases("definitions/model_aliases.toml")` in step 4.
 
 2. **Set up the project.** Store your API key first (see *API keys* below), then:
 

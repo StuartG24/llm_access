@@ -6,7 +6,7 @@
 #
 [project]
 name = "llm-access"
-version = "0.8.1"
+version = "0.8.2"
 description = "One registry of language models and one way to call them, for any Python project"
 readme = "README.md"
 license = "MIT"
