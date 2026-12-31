@@ -25,11 +25,13 @@ tested. It needs Python 3.12 or later, and has been tested on 3.12, 3.13 and 3.1
 
 ## Use it in a project
 
-1. **Add the package,** replacing `vX.Y.Z` with the [release](https://github.com/StuartG24/llm_access/tags) you want:
+1. **Add the package,** from [PyPI](https://pypi.org/project/llm-access/):
 
    ```bash
-   uv add git+https://github.com/StuartG24/llm_access --tag vX.Y.Z
+   uv add llm-access
    ```
+
+   With pip, it is `pip install llm-access`, and the command in step 2 is `llm-access setup-aliases`.
 
 2. **Set up the project.** Store your API key first (see *API keys* below), then:
 
