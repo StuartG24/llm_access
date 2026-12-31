@@ -1,0 +1,35 @@
+# Model aliases: this project's own names for the models it uses.
+#
+# This file is yours to change, and upgrading the package never touches it. Commit it, with model_aliases_passed.json,
+# which the package writes beside it. An alias that is new or changed makes one small paid test call before it is used, and
+# so does every real alias after an upgrade of the package: at its first call, or when you run
+# "uv run llm-access setup-aliases", which tests every alias that needs it.
+#
+#   [aliases.<name>]               What is this use of a model called? Name it for its job, such as judge_a or
+#                                  reply_model, with letters, digits, _ and - only. As many as you need; two may name
+#                                  the same model.
+#     always       model           the model's name in the registry; list_models() gives them all
+#                  route           how it is reached, so who pays and who sees the text; describe_model() shows them
+#                  max_output_tokens   the most it may write, its thinking included on most routes
+#     when needed  effort          one of the levels the model takes; left out only when it takes none, or they are not
+#                                  known
+#
+# Prices and other facts are not written here: they stay in the registry.
+#
+# For a model the package does not have yet, take the # off the next line and list the model in that file. The path
+# starts from this file's folder, and the line must stay above the first alias.
+# extra_models = "extra_models.toml"
+
+# Free, and needs no key: for trying things out. Its reply is your own message, sent back.
+[aliases.pretend_alias]
+model = "pretend"
+route = "pretend"
+effort = "low"
+max_output_tokens = 2000
+
+# Real: it shows that your key and a live call work.
+[aliases.example_alias]
+model = "claude-sonnet-5-6"
+route = "anthropic_direct"
+effort = "low"
+max_output_tokens = 2000

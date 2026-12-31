@@ -1,0 +1,153 @@
+# Model registry: the facts about each language model, the same for every project.
+#
+# Three kinds of table, each answering one question:
+#
+#   [routes.<name>]                  How is a model reached, and who pays?
+#     always       api               the kind of API it speaks, which decides the adapter (our code) used;
+#                                    a wrong name is refused, with those allowed
+#                  key_name          the name of the API key, never the key: capitals, ending in _KEY
+#                                    "none" = this route needs no key
+#                  paid_by           "own_account", "university_of_edinburgh" or "nobody"
+#     when needed  address           where the adapter does not already know it; https only
+#                  limit_covers_thinking = false   where the output limit does not cap thinking
+#
+#   [models.<name>]                  What is the model? Named as its maker names it.
+#     always       maker             who created it
+#                  effort            the levels it takes, from: off, low, medium, high, xhigh, max
+#                                    [] = checked, it takes none; "unknown" = not checked yet
+#     when needed  default_effort    the level used when none is asked for, or "unknown", as it must be when effort is;
+#                                    left out when effort is []
+#
+#   [models.<name>.routes.<name>]    What is particular to this model by this route? At least one per model.
+#     always       version           the date or version this route gave for the model when last looked at, in quotes;
+#                                    a check of the model compares it with the one given now. On some routes it
+#                                    dates only the name, so it stays the same if the model behind it changes
+#                                    "unknown" = the route gives none; "unchecked" = not looked at yet
+#                  proven_settings   those tested here and seen to work, from: tools, force_tool, json_schema,
+#                                    stop, temperature, seed
+#                                    [] = tested, none works; "untested" = not tested yet
+#                  price             USD per million tokens; thinking counts as output. cache_write is the
+#                                    maker's shorter keeping time (Anthropic 5 minutes, OpenAI 30)
+#                                    A cache figure left out = the maker lists no such charge.
+#                                    "unknown" = none is published
+#                  price_checked     the date the price was read
+#                                    "unchecked" = not read yet, which stops a release of the package
+#     when needed  id                where the route spells the model's name differently
+#                  run_by            where the one who runs the model, and so sees the text, is not its maker
+#                  long_price        the price of the whole request once its input is over this many tokens
+#                  price_until       the date after which the price is out of date
+#
+# What is not known is always written down, never left out: a missing "always" line is a mistake.
+
+# ── Routes ────────────────────────────────────────────────────────────────────────────────
+
+[routes.anthropic_direct]
+api = "anthropic_messages"
+key_name = "ANTHROPIC_API_KEY"
+paid_by = "own_account"
+
+[routes.openai_direct]
+api = "openai_responses"
+key_name = "OPENAI_API_KEY"
+paid_by = "own_account"
+
+[routes.pretend]                         # to try things out: nothing is sent
+api = "pretend"
+key_name = "none"
+paid_by = "nobody"
+
+# ── Models - Anthropic ────────────────────────────────────────────────────────────────────
+
+[models."claude-fable-5-2"]
+maker = "anthropic"
+effort = ["low", "medium", "high", "xhigh", "max"]
+default_effort = "high"
+
+[models."claude-fable-5-2".routes.anthropic_direct]
+version = "2026-11-09"
+proven_settings = "untested"
+price = { input = 8.00, output = 40.00, cache_read = 0.20, cache_write = 10.00 }
+price_checked = 2026-12-30
+
+[models."claude-opus-5-6"]
+maker = "anthropic"
+effort = ["low", "medium", "high", "xhigh", "max"]
+default_effort = "medium"
+
+[models."claude-opus-5-6".routes.anthropic_direct]
+version = "2026-12-21"
+proven_settings = "untested"
+price = { input = 4.00, output = 20.00, cache_read = 0.20, cache_write = 5.00}
+price_checked = 2026-12-30
+
+[models."claude-sonnet-5-6"]
+maker = "anthropic"
+effort = ["low", "medium", "high", "xhigh", "max"]
+default_effort = "medium"
+
+[models."claude-sonnet-5-6".routes.anthropic_direct]
+version = "2026-12-21"
+proven_settings = "untested"
+price = { input = 2.00, output = 10.00, cache_read = 0.10, cache_write = 2.50 }
+price_checked = 2026-12-22
+
+[models."claude-haiku-5-5"]
+maker = "anthropic"
+effort = ["low", "medium", "high", "xhigh", "max"]
+default_effort = "medium"
+
+[models."claude-haiku-5-5".routes.anthropic_direct]
+version = "2026-10-07"
+proven_settings = "untested"
+price = { input = 0.10, output = 0.50, cache_read = 0.01, cache_write = 0.125 }
+long_price = { over = 100_000, input = 0.50, output = 2.50, cache_read = 0.05, cache_write = 0.625 }
+price_checked = 2026-12-30
+
+[models."claude-opus-5-5"]
+maker = "anthropic"
+effort = ["low", "medium", "high", "xhigh", "max"]
+default_effort = "medium"
+
+[models."claude-opus-5-5".routes.anthropic_direct]
+version = "2026-09-21"
+proven_settings = "untested"
+price = { input = 4.00, output = 20.00, cache_read = 0.20, cache_write = 5.00 }
+price_checked = 2026-12-30
+
+[models."claude-sonnet-5-5"]
+maker = "anthropic"
+effort = ["low", "medium", "high", "xhigh", "max"]
+default_effort = "high"
+
+[models."claude-sonnet-5-5".routes.anthropic_direct]
+version = "2026-09-28"
+proven_settings = "untested"
+price = { input = 2.00, output = 10.00, cache_read = 0.10, cache_write = 2.50 }
+price_checked = 2026-12-30
+
+# ── Models - OpenAI ───────────────────────────────────────────────────────────────────────
+
+[models."gpt-6-luna"]
+maker = "openai"
+effort = ["off", "low", "medium", "high", "xhigh", "max"]
+default_effort = "medium"
+
+[models."gpt-6-luna".routes.openai_direct]
+version = "unchecked"
+proven_settings = "untested"
+price = { input = 0.10, output = 0.50, cache_read = 0.01, cache_write = 0.125 }
+long_price = { over = 272_000, input = 0.20, output = 0.75, cache_read = 0.02, cache_write = 0.25 }
+price_checked = 2026-12-22
+
+# ── Models - Dummy Pretend ────────────────────────────────────────────────────────────────
+
+[models.pretend]                         # sends the project's own message back, for nothing
+maker = "llm_access"
+effort = ["off", "low", "medium", "high", "xhigh", "max"]
+default_effort = "medium"
+
+[models.pretend.routes.pretend]
+version = "1"                            # no maker gives it a date; "2" would mean that it behaves differently
+proven_settings = "untested"
+price = { input = 0, output = 0 }
+price_checked = 2026-12-28

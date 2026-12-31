@@ -1,0 +1,162 @@
+#
+# ── Project definition ────────────────────────────────────────────────────────
+# Packaged project: it HAS a [build-system], so uv builds this repo and installs
+# it into .venv. That install is what makes `import llm_access` resolve everywhere —
+# tests, notebooks, the console script — with no sys.path juggling.
+#
+[project]
+name = "llm-access"
+version = "0.8.0"
+description = "One registry of language models and one way to call them, for any Python project"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Stuart Gow" }]
+requires-python = ">=3.12"        # no upper limit: uv ignores one, and pip refuses to install
+# What people can search PyPI by, from its own list: https://pypi.org/classifiers/. None affects installing.
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+# Dependencies — add with `uv add <pkg>`, never by hand.
+dependencies = [
+    "anthropic>=2.25.0,<3",
+]
+
+# The public repo's addresses, which PyPI shows beside the README
+[project.urls]
+Repository = "https://github.com/StuartG24/llm_access"
+Issues = "https://github.com/StuartG24/llm_access/issues"
+
+# ── Run entry points ──────────────────────────────────────────────────────────
+# Installs a `llm-access` console command that calls llm_access.cli.main(). It only exists if
+# the package genuinely built and installed, so it doubles as a packaging check.
+[project.scripts]
+llm-access = "llm_access.cli:main"
+
+# ── Build backend ─────────────────────────────────────────────────────────────
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+# ── Publishing ────────────────────────────────────────────────────────────────
+# TestPyPI, for rehearsing an upload: `uv publish --index testpypi`. `explicit` means that no dependency is ever
+# looked for there. PyPI itself needs no entry: `uv publish`.
+[[tool.uv.index]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
+
+# ── Dependency groups (PEP 735) ───────────────────────────────────────────────
+# Dev-only tooling that never ships in the wheel. `uv sync` installs the `dev`
+# group by default; `dev` pulls in `notebook` too, so one `uv sync` gives a
+# working notebook + test + lint environment. CI can use `--no-default-groups`.
+#
+# LEFT EMPTY ON PURPOSE so the template carries no versions to go stale. Populate
+# them once, at setup, and uv writes current lower bounds for you:
+#   uv add --group notebook ipykernel ipywidgets jupyterlab nbclient nbformat
+#   uv add --group dev ruff autopep8 pytest 'pyright[nodejs]'
+#
+# Two of those are not obvious:
+#   autopep8         formatter over `ruff format`: preserves hand-arranged signatures
+#                    (ruff stacks parameters all-or-nothing)
+#   pyright[nodejs]  [nodejs] ships node as a wheel: lock-pinned, no download at first run
+#
+# `notebook` is the Jupyter machinery ONLY. Analysis libraries (pandas, scikit-learn,
+# datasets, matplotlib …) are project-specific — add them when something imports one.
+[dependency-groups]
+notebook = [
+    "ipykernel>=7.4.0",
+    "ipywidgets>=8.1.9",
+    "jupyterlab>=4.7.0",
+    "nbclient>=0.11.0",
+    "nbformat>=5.11.1",
+]
+dev = [
+    { include-group = "notebook" },
+    "autopep8>=2.3.2",
+    "pyright[nodejs]>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+# ── Tooling config ────────────────────────────────────────────────────────────
+# No target-version: ruff infers it from requires-python above, so setting it
+# would just be a second place to forget to update.
+[tool.ruff]
+line-length = 120  # kept in sync with [tool.autopep8] max_line_length below
+# A spike inside a build sits in explorations/<name>/, notebook only and outside the gates (TEMPLATE.md,
+# Explorations); without this, tests/general/test_lint.py's `ruff check .` would lint it. Pyright needs
+# nothing: tests/general/test_types.py names `src` and `tests`, so it never reads explorations/.
+extend-exclude = ["explorations"]
+
+[tool.ruff.lint]
+# E/F = pyflakes+pycodestyle, I = import sorting, UP = pyupgrade, B = bugbear, Q = quotes (double)
+# Deliberately no D: docstrings are a convention here, not a gate. See TEMPLATE.md.
+select = ["E", "F", "I", "UP", "B", "Q"]
+
+# Notebooks are a scratchpad, not shipped code, and two rules that are right for src/ are
+# wrong here:
+#   E501 — exploratory lines run long; wrapping them costs more than it returns.
+#   F401 — a "notebook-wide imports" cell is written once, up front, for cells that do not
+#          exist yet. Flagging it makes the linter demand you delete the import you are
+#          about to need. The cost, accepted knowingly: a genuinely stale notebook import
+#          will never be reported. That matters under src/, not in exploratory work.
+# The glob is `**` so a nested notebooks/<subfolder>/ is still covered — `notebooks/*.ipynb`
+# matches only the top level, and would relax nothing for a notebook one level down.
+[tool.ruff.lint.per-file-ignores]
+"notebooks/**/*.ipynb" = ["E501", "F401"]
+"examples/**/*.ipynb" = ["E501", "F401"]
+
+# Pylance reads this section too, so the checking mode lives here rather than in
+# .vscode/settings.json — one source of truth for the editor and for
+# tests/general/test_types.py.
+# "standard" catches real bugs without flagging "unknown type" from under-typed deps,
+# and overrides the stricter global VS Code setting.
+[tool.pyright]
+typeCheckingMode = "standard"
+# Off in "standard". A comparison that can never be true is usually a misspelt word: without this,
+# `check.result == "retird"` passes, though "retird" is not one of the words `CheckResult` allows.
+reportUnnecessaryComparison = "error"
+# NO `pythonVersion` HERE ON PURPOSE — `requires-python` above is the only place this project
+# states a Python version, and a second copy here would be a thing to keep in step. Pyright takes
+# the language version from an interpreter it locates itself, so it is TOLD which one by
+# tests/general/test_types.py rather than left to search: with no `python` on PATH it falls back to the
+# system interpreter (3.9.6 on macOS) and reports phantom errors about `X | Y` unions and 3.11+
+# stdlib imports such as `tomllib`, on code that is correct. `venvPath`/`venv` below do NOT
+# prevent that — measured; they resolve packages, not the language version — and `pythonPath` is
+# rejected outright as an unrecognised setting, so there is no config-file route to it at all.
+#
+# Consequence worth knowing: `uv run pyright` is clean because uv puts the venv on PATH, but a
+# bare `.venv/bin/python -m pyright` from a shell without `python` shows them all. Use uv run.
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+# `extended` marks the tests beyond the one basic test per unit. Everything runs by default;
+# `pytest -m "not extended"` runs only the basic tests and the gates. `live` marks a test that
+# reaches a real service (a paid API, a mail server, a model runtime): tests/conftest.py skips it
+# unless pytest is given --live. Not `-m 'not live'` here: a second -m on the command line
+# replaces this one. --strict-markers turns a misspelt marker into a collection error rather than
+# a test that silently runs unmarked.
+markers = ["extended: tests beyond the basic test per unit; deselect with -m 'not extended'",
+           "live: reaches a real service; skipped unless pytest is given --live (tests/conftest.py)",
+           "req(*ids): the requirement IDs in definitions/requirements.toml that the test checks"]
+# No `pythonpath` here — this project is installed into .venv, so imports resolve
+# without putting the repo root on sys.path. A LEAN repo needs `pythonpath = ["."]`;
+# a packaged one must not have it.
+
+# ── Formatter config ──────────────────────────────────────────────────────────
+# autopep8 is the formatter, NOT `ruff format`: it enforces PEP 8 but leaves
+# hand-arranged signatures alone, whereas ruff format stacks params all-or-nothing.
+[tool.autopep8]
+max_line_length = 120  # mirror [tool.ruff] line-length so the two never disagree

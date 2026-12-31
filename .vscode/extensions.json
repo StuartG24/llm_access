@@ -1,0 +1,23 @@
+{
+    // Extensions collaborators are prompted to install for this project's toolchain.
+    //   ms-python.python    – core Python support
+    //   ms-toolsai.jupyter  – notebooks in notebooks/ and examples/
+    //   charliermarsh.ruff  – linter + import sorter
+    //   ms-python.autopep8  – formatter (chosen over ruff format; see pyproject.toml)
+    //   tamasfe.even-better-toml – TOML grammar + pyproject schema. VS Code ships NO
+    //                       toml grammar, so without this pyproject.toml and any
+    //                       config/*.toml render as plain text.
+    "recommendations": [
+        "ms-python.python",
+        "ms-toolsai.jupyter",
+        "charliermarsh.ruff",
+        "ms-python.autopep8",
+        "tamasfe.even-better-toml"
+    ],
+
+    // Not this project's toolchain, and actively misleading here — see the
+    // "pylint.enabled" note in settings.json. Suppresses the install prompt.
+    "unwantedRecommendations": [
+        "ms-python.pylint"
+    ]
+}

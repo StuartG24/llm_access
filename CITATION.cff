@@ -1,0 +1,28 @@
+# Citation File Format — https://citation-file-format.github.io/
+# GitHub reads this file and renders a "Cite this repository" button in the
+# repo sidebar, with BibTeX and APA export.
+#
+# TODO: add `orcid:` under the author, and `doi:` if the work is ever archived
+# (e.g. Zenodo).
+#
+# Keep `version` and `date-released` tracking the last RELEASE (the annotated
+# tag), not the dev version in pyproject.toml. Those two are meant to differ
+# between releases — that is not drift to be "fixed".
+#
+# Write an EVERGREEN project-level abstract, not a release-specific one. A
+# release-specific abstract needs editing every release and silently goes stale.
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: llm-access
+abstract: >-
+  One registry of language models and one way to call them, for any Python project
+type: software
+authors:
+  - family-names: Gow
+    given-names: Stuart
+version: 0.8.0
+date-released: 2026-12-31   # keep in step with the annotated tag for this version
+license: MIT
+repository-code: "https://github.com/StuartG24/llm_access"
+keywords:
+  - large-language-models

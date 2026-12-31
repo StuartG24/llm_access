@@ -1,0 +1,39 @@
+{
+    // uv creates the environment at ./.venv — point VS Code at it explicitly.
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+
+    // typeCheckingMode is NOT set here — it lives in [tool.pyright] in pyproject.toml,
+    // which Pylance reads and which tests/general/test_types.py also runs against. One source of
+    // truth, so the editor and the test suite cannot drift apart. It is still "standard",
+    // overriding the stricter global setting.
+
+    // Notebooks execute from the repo root so relative paths like data_in/ resolve.
+    "jupyter.notebookFileRoot": "${workspaceFolder}",
+
+    // Pylint off. Ruff is the linter (see [tool.ruff] in pyproject.toml) — two linters
+    // means two sources of truth, and only one of them is configured here. The pylint
+    // extension also defaults to its BUNDLED pylint, which runs outside .venv and so
+    // cannot see this repo's editable .pth install: it reports phantom E0401
+    // import-errors on the project's own package, and on every dependency, in .py
+    // files and notebooks alike.
+    "pylint.enabled": false,
+
+    // Formatter = autopep8, NOT ruff: autopep8 keeps hand-arranged signatures.
+    // Ruff stays on as linter + import-sorter. Extensions: ms-python.autopep8 + charliermarsh.ruff.
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.autopep8",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    },
+
+    // PyTest setup
+    "python.testing.pytestArgs": ["tests"],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+
+    // Project words for the Code Spell Checker extension, if installed, so the import name is not flagged.
+    "cSpell.words": ["llm_access"]
+}
